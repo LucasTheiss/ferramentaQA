@@ -12,6 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const backButton = document.getElementById('back-button');
     const saveChecklistButton = document.getElementById('save-checklist-button');
     const checklistId = document.getElementById('checklist-id').value;
+    
+    const deleteChecklistButton = document.getElementById('delete-checklist-button');
+
 
     addItemButton.addEventListener('click', addItem);
     itemsContainer.addEventListener('change', handleItemUpdate);
@@ -20,7 +23,12 @@ document.addEventListener('DOMContentLoaded', () => {
     severityContainer.addEventListener('click', handleSeverityClick);
     backButton.addEventListener('click', handleBackButton);
     saveChecklistButton.addEventListener('click', submitChecklist);
+    
+    // NOVO LISTENER PARA O BOTÃO DE EXCLUIR
+    deleteChecklistButton.addEventListener('click', handleDeleteChecklist);
 
+
+    // --- FUNÇÕES (a maioria é idêntica) ---
     function addItem() {
         items.push({ id: Date.now().toString(), question: '' });
         renderItems();
@@ -123,7 +131,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function handleBackButton(e) {
-        e.preventDefault(); 
+        e.preventDefault();
         Swal.fire({
             title: "Sair sem salvar?", text: "As alterações não salvas serão perdidas.", icon: "warning",
             showCancelButton: true, confirmButtonColor: "#d33", cancelButtonColor: "#3085d6",
@@ -142,8 +150,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const checklistData = { name, description, category, items, severityLevels };
         
-        console.log("Atualizando Checklist:", checklistData);
-
         fetch(`/editar/${checklistId}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -160,6 +166,47 @@ document.addEventListener('DOMContentLoaded', () => {
         .catch(error => {
             console.error('Erro no Fetch:', error);
             Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
+        });
+    }
+
+    function handleDeleteChecklist() {
+        Swal.fire({
+            title: 'Você tem certeza?',
+            text: "Esta ação é irreversível! Todos os dados do checklist serão perdidos.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Sim, excluir!',
+            cancelButtonText: 'Cancelar'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch(`/checklist/delete/${checklistId}`, {
+                    method: 'DELETE',
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.bool) {
+                        Swal.fire(
+                            'Excluído!',
+                            data.message,
+                            'success'
+                        ).then(() => {
+                            window.location.href = '/';
+                        });
+                    } else {
+                        Swal.fire(
+                            'Erro!',
+                            data.message,
+                            'error'
+                        );
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro ao excluir:', error);
+                    Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
+                });
+            }
         });
     }
 

@@ -650,3 +650,32 @@ body {
 .alert-icon { font-size: 1.5rem; font-weight: 900; color: var(--critical); margin-right: 1rem; }
 .notification-card.status-resolved { background-color: #f8fafc; border-color: #e2e8f0; }
 .status-resolved-footer { font-weight: 700; color: #16a34a; justify-content: center !important; }
+
+
+.danger-zone {
+    background-color: #fff1f2;
+    border: 1px solid var(--critical);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-top: 1.5rem;
+}
+
+.danger-zone h4 {
+    color: var(--critical);
+}
+
+.danger-zone p {
+    font-size: 0.875rem;
+    color: #be123c; 
+    margin-bottom: 1rem;
+}
+
+.button-danger {
+    background-color: var(--critical);
+    color: var(--primary-foreground);
+    width: 100%; 
+}
+
+.button-danger:hover {
+    background-color: #dc2626; 
+}

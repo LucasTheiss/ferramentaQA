@@ -331,5 +331,25 @@ def resolver_notificacao(notificacao_id):
     finally:
         conn.close()
 
+@app.route('/checklist/delete/<int:checklist_id>', methods=['DELETE'])
+def delete_checklist(checklist_id):
+    conn = get_db_connection()
+    try:
+        cursor = conn.cursor()
+        cursor.execute("DELETE FROM checklist WHERE id = ?", (checklist_id,))
+        conn.commit()
+        
+        if cursor.rowcount > 0:
+            return jsonify({'bool': True, 'message': 'Checklist e todos os seus dados foram excluídos com sucesso.'})
+        else:
+            return jsonify({'bool': False, 'message': 'Checklist não encontrado.'}), 404
+
+    except Exception as e:
+        conn.rollback()
+        print(f"Erro ao excluir checklist: {e}")
+        return jsonify({'bool': False, 'message': 'Ocorreu um erro interno no servidor ao tentar excluir.'}), 500
+    finally:
+        conn.close()
+
 if __name__ == '__main__':
     app.run(debug=True)
