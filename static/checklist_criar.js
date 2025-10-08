@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     let items = []; // perguntas
     let severityLevels = []; //niveis 
@@ -27,10 +29,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function addItem() {
-        items.push({ id: Date.now().toString(), question: '' });
+        const newId = Date.now().toString()
+        items.push({ id: newId, question: '' });
         renderItems();
+        requestAnimationFrame(() => {
+            document.querySelector(`[data-id="${newId}"]`).querySelector('textarea').focus()
+        })    
     }
-    
+
     function removeItem(id) {
         items = items.filter(item => item.id !== id);
         renderItems();
@@ -137,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).then(result => { if (result.isConfirmed) window.location.href = '/'; });
     }
 
-    function submitChecklist() {
+    async function submitChecklist() {
         const name = document.getElementById('checklist-name').value.trim();
         const description = document.getElementById('checklist-description').value.trim();
         const category = document.getElementById('checklist-category').value;
@@ -152,26 +158,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         console.log("Enviando dados do Checklist:", checklistData);
 
-        fetch('/criar', {
+        const data = await apiFetch('/criar', {
             method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'X-CSRFToken': csrfToken
-             },
             body: JSON.stringify(checklistData)
         })
-        .then(response => response.json())
-        .then(data => {
-            if (data.bool) {
-                Swal.fire('Sucesso!', data.message, 'success').then(() => { window.location.href = '/'; });
-            } else {
-                Swal.fire('Erro', data.message || 'Ocorreu um erro ao salvar.', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Erro no Fetch:', error);
-            Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
-        });
+        
+        if (data.bool) {
+            Swal.fire('Sucesso!', data.message, 'success').then(() => { window.location.href = '/'; });
+        } else {
+            Swal.fire('Erro', data.message || 'Ocorreu um erro ao salvar.', 'error');
+        }
     }
 
     renderItems();

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 from flask_mail import Message
 from . import mail
 from .decortators import login_required
+import pytz
 
 bp = Blueprint('notificacoes', __name__)
 
@@ -82,7 +83,7 @@ def notificacoes():
     
     cursor.close()
     conn.close()
-    return render_template('notificacoes.html', notificacoes=lista_notificacoes, agora=datetime.now())
+    return render_template('notificacoes.html', notificacoes=lista_notificacoes, agora=datetime.now(pytz.timezone('America/Sao_Paulo')))
 
 @bp.route('/notificacoes/resolver/<int:notificacao_id>', methods=['POST'])
 @login_required

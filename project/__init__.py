@@ -43,7 +43,7 @@ def create_app():
     
     @app.template_filter('to_datetime')
     def to_datetime(value, fmt="%Y-%m-%d %H:%M:%S"):
-        return datetime.strptime(value, fmt)
+        return datetime.strftime(value, fmt)
 
     # @app.after_request
     # def add_security_headers(response):

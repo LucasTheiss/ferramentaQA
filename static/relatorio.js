@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     const modal = document.getElementById('notification-modal');
     const modalCloseButton = document.getElementById('modal-close-button');
@@ -46,7 +48,7 @@ Sistema de QA`;
     modalCloseButton.addEventListener('click', closeModal);
     modalCancelButton.addEventListener('click', closeModal);
     
-    modalSendButton.addEventListener('click', () => {
+    modalSendButton.addEventListener('click', async () => {
         const data = {
             resposta_id: activeRespostaId,
             destinatario: document.getElementById('recipient-email').value,
@@ -59,22 +61,18 @@ Sistema de QA`;
             return;
         }
 
-        fetch('/notificar', {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-             },
-            body: JSON.stringify(data)
-        })
-        .then(res => res.json())
-        .then(result => {
-            if (result.bool) {
-                Swal.fire('Sucesso!', result.message, 'success');
-                closeModal();
-            } else {
-                Swal.fire('Erro', result.message, 'error');
-            }
-        });
+        const result = await apiFetch(
+            '/notificar', 
+            {
+                method: 'POST',
+                body: JSON.stringify(data)
+            })
+            
+        if (result.bool) {
+            Swal.fire('Sucesso!', result.message, 'success');
+            closeModal();
+        } else {
+            Swal.fire('Erro', result.message, 'error');
+        }
     });
 });

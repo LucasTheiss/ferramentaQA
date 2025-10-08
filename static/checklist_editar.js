@@ -1,3 +1,5 @@
+import { apiFetch } from './api.js'
+
 document.addEventListener('DOMContentLoaded', () => {
     let items = initialItems.map(item => ({ id: item.id.toString(), question: item.question }));
     let severityLevels = initialLevels.map(level => ({ id: level.id.toString(), name: level.nome, time: level.tempo }));
@@ -28,8 +30,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function addItem() {
-        items.push({ id: Date.now().toString(), question: '' });
+        const newId = Date.now().toString()
+        items.push({ id: newId, question: '' });
         renderItems();
+        requestAnimationFrame(() => {
+            document.querySelector(`[data-id="${newId}"]`).querySelector('textarea').focus()
+        })    
     }
     
     function removeItem(id) {
@@ -137,7 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }).then(result => { if (result.isConfirmed) window.location.href = '/'; });
     }
 
-    function submitChecklist() {
+    async function submitChecklist() {
         const name = document.getElementById('checklist-name').value.trim();
         const description = document.getElementById('checklist-description').value.trim();
         const category = document.getElementById('checklist-category').value;
@@ -148,26 +154,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const checklistData = { name, description, category, items, severityLevels };
 
-        fetch(`/editar/${checklistId}`, {
+        const data = await apiFetch(`/editar/${checklistId}`, {
             method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-            },
             body: JSON.stringify(checklistData)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.bool) {
-                Swal.fire('Sucesso!', data.message, 'success').then(() => { window.location.href = '/'; });
-            } else {
-                Swal.fire('Erro', data.message || 'Ocorreu um erro ao salvar.', 'error');
-            }
-        })
-        .catch(error => {
-            console.error('Erro no Fetch:', error);
-            Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
         });
+
+        if (data.bool){
+            Swal.fire('Sucesso!', data.message, 'success').then(() => { window.location.href = '/'; });
+        } else {
+            Swal.fire('Erro', data.message, 'error');
+        }
+
     }
 
     function handleDeleteChecklist() {
@@ -180,36 +177,26 @@ document.addEventListener('DOMContentLoaded', () => {
             cancelButtonColor: '#3085d6',
             confirmButtonText: 'Sim, excluir!',
             cancelButtonText: 'Cancelar'
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                fetch(`/checklist/delete/${checklistId}`, {
-                    method: 'DELETE',
-                    headers:{'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')}
-                })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.bool) {
-                        Swal.fire(
-                            'Excluído!',
-                            data.message,
-                            'success'
+                const data = await apiFetch(`/delete/${checklistId}`, { method: 'DELETE' })
+                if (data.bool){
+                    Swal.fire(
+                        'Excluído!',
+                        data.message,
+                        'success'
                         ).then(() => {
-                            window.location.href = '/';
+                            window.location.href = '/'
                         });
-                    } else {
-                        Swal.fire(
-                            'Erro!',
-                            data.message,
-                            'error'
-                        );
-                    }
-                })
-                .catch(error => {
-                    console.error('Erro ao excluir:', error);
-                    Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
-                });
+                } else {
+                    Swal.fire(
+                        'Erro!',
+                        data.message,
+                        'error'
+                    )
+                }
             }
-        });
+        })
     }
 
     renderItems();

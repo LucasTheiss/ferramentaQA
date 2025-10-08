@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     document.body.addEventListener('click', (e) => {
         const resolveButton = e.target.closest('.resolve-button');
@@ -12,29 +14,27 @@ document.addEventListener('DOMContentLoaded', () => {
                 showCancelButton: true,
                 confirmButtonText: 'Sim, resolver',
                 cancelButtonText: 'Cancelar'
-            }).then((result) => {
+            }).then(async (result) => {
                 if (result.isConfirmed) {
-                    fetch(`/notificacoes/resolver/${notificationId}`, { 
+                    const data = await apiFetch(`/notificacoes/resolver/${notificationId}`, { 
                         method: 'POST',
-                        headers: {'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')} 
                     })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.bool) {
-                            card.classList.add('status-resolved');
-                            const actionsFooter = card.querySelector('.notification-actions');
-                            if (actionsFooter) {
-                                actionsFooter.innerHTML = '<div class="card-footer status-resolved-footer">Resolvido</div>';
-                                const newFooter = document.createElement('div');
-                                newFooter.className = 'card-footer status-resolved-footer';
-                                newFooter.textContent = 'Resolvido';
-                                actionsFooter.parentNode.replaceChild(newFooter, actionsFooter);
-                            }
-                            Swal.fire('Resolvido!', 'A notificação foi marcada como resolvida.', 'success');
-                        } else {
-                            Swal.fire('Erro', 'Não foi possível atualizar o status.', 'error');
+                    
+                    if (data.bool) {
+                        card.classList.add('status-resolved');
+                        const actionsFooter = card.querySelector('.notification-actions');
+                        if (actionsFooter) {
+                            actionsFooter.innerHTML = '<div class="card-footer status-resolved-footer">Resolvido</div>';
+                            const newFooter = document.createElement('div');
+                            newFooter.className = 'card-footer status-resolved-footer';
+                            newFooter.textContent = 'Resolvido';
+                            actionsFooter.parentNode.replaceChild(newFooter, actionsFooter);
                         }
-                    });
+                        Swal.fire('Resolvido!', 'A notificação foi marcada como resolvida.', 'success');
+                    } else {
+                        Swal.fire('Erro', 'Não foi possível atualizar o status.', 'error');
+                    }
+
                 }
             });
         }

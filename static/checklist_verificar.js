@@ -1,3 +1,5 @@
+import { apiFetch } from "./api.js";
+
 document.addEventListener('DOMContentLoaded', () => {
     const questionsContainer = document.getElementById('questions-container');
     const finishButton = document.getElementById('finish-verification-button');
@@ -49,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('approval-percentage').textContent = `${percentage.toFixed(1)}%`;
     }
 
-    function submitVerification() {
+    async function submitVerification() {
         const allQuestionCards = document.querySelectorAll('.question-card');
         const responses = [];
         let allAnswered = true;
@@ -83,28 +85,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         console.log('Enviando respostas:', responses);
 
-        fetch(`/verificar/${checklistId}`, {
-            method: 'POST',
-            headers: { 
-                'Content-Type': 'application/json',
-                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-             },
-            body: JSON.stringify(responses)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.bool) {
-                Swal.fire('Sucesso!', data.message, 'success').then(() => {
-                    window.location.href = '/'; 
-                });
-            } else {
-                Swal.fire('Erro', data.message || 'Não foi possível salvar as respostas.', 'error');
+        const data = await apiFetch(
+            `/verificar/${checklistId}`, 
+            {
+                method: 'POST',
+                body: JSON.stringify(responses)
             }
-        })
-        .catch(error => {
-            console.error('Fetch Error:', error);
-            Swal.fire('Erro de Conexão', 'Não foi possível comunicar com o servidor.', 'error');
-        });
+        )
+        if (data.bool) {
+            Swal.fire('Sucesso!', data.message, 'success').then(() => {
+                window.location.href = '/'; 
+            });
+        } else {
+            Swal.fire('Erro', data.message || 'Não foi possível salvar as respostas.', 'error');
+        }
+
+
     }
 
     updateApprovalPercentage();
