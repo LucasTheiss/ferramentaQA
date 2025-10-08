@@ -14,7 +14,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 cancelButtonText: 'Cancelar'
             }).then((result) => {
                 if (result.isConfirmed) {
-                    fetch(`/notificacoes/resolver/${notificationId}`, { method: 'POST' })
+                    fetch(`/notificacoes/resolver/${notificationId}`, { 
+                        method: 'POST',
+                        headers: {'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')} 
+                    })
                     .then(res => res.json())
                     .then(data => {
                         if (data.bool) {

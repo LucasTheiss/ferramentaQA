@@ -11,6 +11,7 @@
         </div>
         <div class="card-content">
             <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+                {{ csrf_token() }}
                 
                 {% if error %}
                 <div class="alert alert-danger">

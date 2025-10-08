@@ -147,10 +147,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (severityLevels.length === 0) return Swal.fire('Erro', 'Adicione pelo menos um nível de gravidade.', 'error');
 
         const checklistData = { name, description, category, items, severityLevels };
-        
+
         fetch(`/editar/${checklistId}`, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            },
             body: JSON.stringify(checklistData)
         })
         .then(response => response.json())
@@ -181,6 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (result.isConfirmed) {
                 fetch(`/checklist/delete/${checklistId}`, {
                     method: 'DELETE',
+                    headers:{'X-CSRFToken': document.querySelector('meta[name="csrf-token"]').getAttribute('content')}
                 })
                 .then(response => response.json())
                 .then(data => {
