@@ -1,27 +1,31 @@
-DROP TABLE IF EXISTS item;
-DROP TABLE IF EXISTS nivel;
-DROP TABLE IF EXISTS notificacao;
-DROP TABLE IF EXISTS resposta;
-DROP TABLE IF EXISTS verificacao;
-DROP TABLE IF EXISTS checklist;
+CREATE TABLE usuario (
+    id SERIAL PRIMARY KEY,
+    nome TEXT NOT NULL,
+    email TEXT UNIQUE NOT NULL, 
+    senha TEXT NOT NULL, 
+    data_criacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
 
 CREATE TABLE checklist (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
+    usuario_id INTEGER NOT NULL, 
     nome TEXT NOT NULL,
     descricao TEXT,
     categoria TEXT,
-    data_criacao TIMESTAMP DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime'))
+    data_criacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (usuario_id) REFERENCES usuario (id) ON DELETE CASCADE 
 );
 
 CREATE TABLE item (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     question TEXT NOT NULL,
     checklist_id INTEGER NOT NULL,
     FOREIGN KEY (checklist_id) REFERENCES checklist (id) ON DELETE CASCADE
 );
 
 CREATE TABLE nivel (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     nome TEXT NOT NULL,
     tempo INTEGER NOT NULL,
     checklist_id INTEGER NOT NULL,
@@ -29,30 +33,30 @@ CREATE TABLE nivel (
 );
 
 CREATE TABLE verificacao (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     checklist_id INTEGER NOT NULL,
-    data_verificacao TIMESTAMP DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime')),
+    data_verificacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     score_aprovacao REAL,
     FOREIGN KEY (checklist_id) REFERENCES checklist (id) ON DELETE CASCADE
 );
 
 CREATE TABLE resposta (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     verificacao_id INTEGER NOT NULL,
     item_id INTEGER NOT NULL,
-    resposta_texto TEXT NOT NULL, 
-    nivel_id INTEGER, 
+    resposta_texto TEXT NOT NULL,
+    nivel_id INTEGER,
     FOREIGN KEY (verificacao_id) REFERENCES verificacao (id) ON DELETE CASCADE,
     FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE,
-    FOREIGN KEY (nivel_id) REFERENCES nivel (id) ON DELETE CASCADE
+    FOREIGN KEY (nivel_id) REFERENCES nivel (id) ON DELETE SET NULL 
 );
 
 CREATE TABLE notificacao (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id SERIAL PRIMARY KEY,
     resposta_id INTEGER NOT NULL,
     destinatario_email TEXT NOT NULL,
-    data_envio TIMESTAMP DEFAULT (strftime('%Y-%m-%d %H:%M:%S', 'now', 'localtime')),
-    data_limite TIMESTAMP NOT NULL,
+    data_envio TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    data_limite TIMESTAMP WITH TIME ZONE NOT NULL,
     status TEXT NOT NULL DEFAULT 'Pendente',
     FOREIGN KEY (resposta_id) REFERENCES resposta (id) ON DELETE CASCADE
 );

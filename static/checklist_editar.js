@@ -24,11 +24,9 @@ document.addEventListener('DOMContentLoaded', () => {
     backButton.addEventListener('click', handleBackButton);
     saveChecklistButton.addEventListener('click', submitChecklist);
     
-    // NOVO LISTENER PARA O BOTÃO DE EXCLUIR
     deleteChecklistButton.addEventListener('click', handleDeleteChecklist);
 
 
-    // --- FUNÇÕES (a maioria é idêntica) ---
     function addItem() {
         items.push({ id: Date.now().toString(), question: '' });
         renderItems();

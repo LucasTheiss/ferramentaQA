@@ -1,75 +1,110 @@
 # Ferramenta QA
-Trabalho para implementação de uma ferramente para gerencimaneto de checklists focado em Quality Assurance para matéria de Qualidade de Software.
 
-## Como rodar
-É necessária a instalação de todas as dependências especificadas no arquivo `app.py`, após isso, configurar `.env` na raiz do projeto com as variáveis ocultas relacionadas ao e-mail, executar `data/db_create.py` para criação do banco de dados, executar `app.py` para inicialização do arquivo Flask
-e por fim, acessar o `https://127.0.0.1:5000`.
+Aplicação web desenvolvida para gerenciamento de checklists voltados à área de Quality Assurance (QA), com autenticação segura e banco de dados hospedado na nuvem.
 
-## Módulos
-### app.py
-Framework: Flask \
+## Visão Geral
+O sistema permite criar, responder e monitorar checklists personalizados voltados à garantia de qualidade, integrando controle de pendências, envio automático de notificações por e-mail e relatórios completos de verificação.
+
+---
+
+## Como rodar o projeto
+
+### Instalar dependências
+Após ter o Python instalado, execute:
+
+```bash
+pip install -r requirements.txt
+```
+
+### Configurar variáveis de ambiente
+Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+
+```
+FLASK_SECRET_KEY
+MAIL_USERNAME
+MAIL_PASSWORD
+MAIL_DEFAULT_SENDER
+DATABASE_URL
+```
+
+### Criar o banco de dados
+O banco é criado a partir do script `data/db_create.py`.
+
+### Executar o servidor
+Inicie a aplicação com:
+
+```bash
+python app.py
+```
+
+Acesse em: [https://127.0.0.1:5000](https://127.0.0.1:5000)
+
+---
+
+## Estrutura do Projeto
+
+### `app.py`
+Framework: Flask  
+- Gerencia rotas, autenticação e sessão de usuários.  
+- Renderiza templates e processa as requisições.  
+- Realiza operações no banco PostgreSQL via `psycopg2`.  
+- Envia e-mails de notificação com `Flask-Mail`.
+
+### Banco de Dados
+Banco: **PostgreSQL (Neon Cloud)**  
 \
-Arquivo principal na execução do site:
-- Define as rotas da aplicação.
-- Possui toda a lógica de backend.
-- Realiza a renderização de templates.
-- Realiza o envio de e-mails através do `Flask-mail`.
-- Realiza todas as transações nos banco de dados.
+Controla logins, checklists, respostas, verificações e notificações.  
 
-### Banco de dados 
-Framework: SQLite \
-\
-O banco de dados é criado de forma local e não compartilhada, sendo única para cada usuário, principais tabelas:
-- checklist: Armazena as informações gerais de cada checklist (nome, descrição, categoria).
-- nivel: Guarda os níveis de gravidade personalizados (Crítico, Alto, etc.) e seus prazos, associados a um checklist.
-- item: Contém as perguntas/critérios de cada checklist.
-- verificacao: Registra uma "sessão" de resposta a um checklist, incluindo a data e a pontuação final.
-- resposta: Armazena a resposta individual ("Sim", "Não", "NA") para cada item de uma verificação.
-- notificacao: Log de cada notificação enviada, com destinatário, prazo e status ("Pendente" ou "Resolvido").
+Tabelas principais:
+- **usuarios** – Armazena logins e credenciais.  
+- **checklist** – Metadados de cada checklist (nome, categoria, descrição).  
+- **nivel** – Define níveis de gravidade e prazos.  
+- **item** – Perguntas associadas aos checklists.  
+- **verificacao** – Sessões de preenchimento de checklists.  
+- **resposta** – Respostas individuais de cada item.  
+- **notificacao** – Log de e-mails enviados e status (“Pendente”, “Resolvido”).  
 
-### templates/
-Responsável por toda a estrutura visual da aplicação.
+### `templates/`
+Motor de templates: **Jinja2**  
+- Estrutura visual do site.  
+- `base.html` atua como layout principal para todas as páginas.  
+- As páginas dinâmicas exibem dados vindos diretamente do Flask.  
 
-`Tecnologia`: HTML com motor de templates `Jinja2`.
+### `static/`
+- **CSS (`style.css`)** → Identidade visual.  
+- **JavaScript (.js)** → Manipulação do DOM, requisições assíncronas e pop-ups (SweetAlert2).  
 
-`base.html`: Arquivo mestre que define o cabeçalho, a estrutura principal e a importação de CSS/JS, sendo estendido por todas as outras páginas para manter a consistência.
+---
 
-`Páginas Dinâmicas`: Utilizam a sintaxe do `Jinja2` para carregar dinamicamente os dados fornecidos pelo app.py diretamente no HTML, melhorando a performance geral.
+## Funcionalidades Principais
 
-### static/
-Responsável pela estilização e interatividade das páginas no navegador do usuário.
+### Autenticação de Usuários
+- Sistema de login e cadastro seguro com hash de senha.  
+- Sessões gerenciadas com Flask Session.  
+- Diferenciação de dados por usuário.  
 
-`style.css`: 
-Define toda a identidade visual do projeto, utilizando um layout moderno baseado em Flexbox e Grid CSS.
+### Gestão de Checklists
+- Criar, editar e excluir checklists personalizados.  
+- Definir itens e níveis de gravidade com prazos.  
+- Pesquisar e filtrar checklists dinamicamente.  
 
-`Arquivos .js`:
-Responsabilidades: Manipulação do DOM, 
-gerenciamento de eventos, chamadas fetch para a API do app.py e uso da biblioteca SweetAlert2 para exibir pop-ups e confirmações de forma elegante. 
-Cada página com lógica mais extensa possui seu próprio arquivo de script para manter o código organizado.
+### Verificação e Relatórios
+- Responder checklists e atribuir gravidades a respostas “Não”.  
+- Cálculo automático da pontuação.  
+- Histórico completo de verificações e relatórios detalhados.  
 
+### Notificações e Pendências
+- Envio automático de e-mails de pendências.  
+- Controle de prazos e status de resolução.  
+- Interface dedicada para acompanhamento de notificações.  
 
-## Funcionalidades
-Seção dedicada às funcionalidades principais da aplicação. \
-\
-Obs: Todas as páginas principais possuem uma barra de pesquisa para facilitar a busca por itens específicos.
+---
 
-## Gestão de Checklists:
-- Criar checklists personalizados com nome, categoria e descrição.
-- Definir itens (perguntas) e níveis de gravidade com prazos de resolução para cada checklist.
-- Editar checklists existentes, alterando qualquer um de seus dados.
-- Listar e Pesquisar todos os checklists criados com um filtro dinâmico.
-
-## Verificação:
-- Responder a um checklist, marcando cada item como "Sim", "Não" ou "Não Aplicável".
-- Atribuir um nível de gravidade para cada item marcado como "Não".
-- Calcular a pontuação de aprovação do checklist em tempo real durante o preenchimento.
-  
-## Histórico e Relatórios:
-- Consultar um histórico completo de todas as verificações já realizadas.
-- Visualizar relatórios detalhados de cada verificação, com todas as perguntas, respostas e gravidades atribuídas.
-
-## Notificação e Acompanhamento:
-- Notificar responsáveis por e-mail sobre itens não conformes diretamente da página de relatório.
-- Acompanhar todas as notificações enviadas em uma página dedicada, com status de "Pendente" ou "Resolvido".
-- Identificar visualmente as pendências que ultrapassaram o prazo de resolução.
-- Marcar pendências como "Resolvidas" para fechar o ciclo de auditoria.
+## Tecnologias Utilizadas
+- **Flask** — Framework backend principal  
+- **PostgreSQL (Neon Cloud)** — Banco de dados em nuvem  
+- **Flask-Mail** — Envio de e-mails  
+- **psycopg2** — Conexão com o banco de dados  
+- **dotenv** — Gerenciamento de variáveis de ambiente  
+- **Jinja2** — Renderização de templates HTML  
+- **SweetAlert2** — Alertas e confirmações visuais  

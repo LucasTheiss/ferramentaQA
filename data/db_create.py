@@ -1,9 +1,16 @@
-import sqlite3
+import psycopg2
+from dotenv import load_dotenv
+import os
 
-connection = sqlite3.connect('database.db')
+load_dotenv()
 
-with open('schema.sql') as f:
-    connection.executescript(f.read())
+connection = psycopg2.connect(os.getenv("DATABASE_URL"))
+
+cursor = connection.cursor()
+
+with open('schema.sql', 'r') as f:
+    cursor.execute(f.read())
 
 connection.commit()
+cursor.close()
 connection.close()

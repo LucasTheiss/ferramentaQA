@@ -353,6 +353,10 @@ body {
     font-size: 0.875rem;
 }
 
+#search-input{
+    width: 450px;
+}
+
 .input-field, .textarea-field, .select-field {
     width: 100%;
     padding: 0.6rem 0.75rem;
@@ -678,4 +682,53 @@ body {
 
 .button-danger:hover {
     background-color: #dc2626; 
+}
+
+/* Login */
+/* Estilos para as páginas de autenticação */
+.auth-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: calc(100vh - 120px); /* Ajusta a altura para centralizar verticalmente */
+    margin-top: 60px; /* Compensa a altura do header */
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 450px; /* Define uma largura máxima para o card */
+}
+
+.auth-card .card-header p {
+    color: var(--muted-foreground);
+}
+
+.auth-form {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem; /* Espaçamento entre os campos */
+}
+
+.auth-button {
+    margin-top: 1rem;
+    padding: 0.75rem 1rem; /* Botão um pouco maior */
+}
+
+.auth-switch {
+    text-align: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+}
+
+.alert-danger {
+    padding: 0.75rem 1.25rem;
+    margin-bottom: 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
 }
