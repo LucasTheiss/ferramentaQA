@@ -10,7 +10,7 @@
             <p>Bem-vindo de volta! Insira suas credenciais.</p>
         </div>
         <div class="card-content">
-            <form method="POST" action="{{ url_for('login') }}" class="auth-form">
+            <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
                 {{ csrf_token() }}
                 
                 {% if error %}
@@ -31,7 +31,7 @@
                 <button type="submit" class="button button-primary auth-button">Entrar</button>
             </form>
             <div class="auth-switch">
-                <p>Não tem uma conta? <a href="{{ url_for('cadastrar') }}">Cadastre-se aqui</a>.</p>
+                <p>Não tem uma conta? <a href="{{ url_for('auth.cadastrar') }}">Cadastre-se aqui</a>.</p>
             </div>
         </div>
     </div>

@@ -10,7 +10,7 @@
 </head>
 <body>
     <header class="header">
-        <a href="/" class="logo">
+        <a href="{{ url_for('checklists.index') }}" class="logo">
             <svg width="50" height="50" viewBox="0 1 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <defs>
                     <linearGradient id="shieldGradient" x1="0" y1="0" x2="100%" y2="100%">
@@ -27,13 +27,13 @@
         <label class="menu-icon" for="menu-btn"><span class="navicon"></span></label>
         <ul class="menu">
             {% if session['user_id'] %}
-                <li><a href="{{ url_for('index') }}">CheckLists</a></li>
-                <li><a href="{{ url_for('historico') }}">Histórico</a></li>
-                <li><a href="{{ url_for('notificacoes') }}">Notificações</a></li>
-                <li><a href="{{ url_for('logout') }}" class="button-logout">Sair</a></li>
+                <li><a href="{{ url_for('checklists.index') }}">CheckLists</a></li>
+                <li><a href="{{ url_for('checklists.historico') }}">Histórico</a></li>
+                <li><a href="{{ url_for('notificacoes.notificacoes') }}">Notificações</a></li>
+                <li><a href="{{ url_for('auth.logout') }}" class="button-logout">Sair</a></li>
             {% else %}
-                <li><a href="{{ url_for('login') }}">Login</a></li>
-                <li><a href="{{ url_for('cadastrar') }}">Cadastrar</a></li>
+                <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+                <li><a href="{{ url_for('auth.cadastrar') }}">Cadastrar</a></li>
             {% endif %}
         </ul>
     </header>
