@@ -3,7 +3,7 @@ from flask import (
 )
 from .db import get_db_connection
 from psycopg2.extras import RealDictCursor
-from .decortators import login_required
+from .decorators import login_required
 
 bp = Blueprint('checklists', __name__)
 

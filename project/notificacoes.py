@@ -6,7 +6,7 @@ from psycopg2.extras import RealDictCursor
 from datetime import datetime, timedelta
 from flask_mail import Message
 from . import mail
-from .decortators import login_required
+from .decorators import login_required
 import pytz
 
 bp = Blueprint('notificacoes', __name__)
