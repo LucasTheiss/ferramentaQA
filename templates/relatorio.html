@@ -59,12 +59,12 @@
                 <div class="card-content">
                     {% for resposta in respostas %}
                     <div class="report-item"     
-                        data-question="{{ resposta.question }}" 
+                        data-question="{{ resposta.pergunta }}" 
                         data-checklist-name="{{ info.checklist_nome }}" 
                         data-severity-name="{{ resposta.nivel_nome }}"
                         data-severity-time="{{ resposta.nivel_tempo }}"
                     >
-                        <p class="question-text">{{ loop.index }}. {{ resposta.question }}</p>
+                        <p class="question-text">{{ loop.index }}. {{ resposta.pergunta }}</p>
                         <div class="answer-details">
                             {% if resposta.resposta_texto == 'Sim' %}
                                 <span class="answer-badge answer-sim">Sim</span>

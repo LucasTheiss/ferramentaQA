@@ -22,19 +22,18 @@ def notificar():
     try:
         with conn.cursor() as cursor:
             cursor.execute('''
-                SELECT n.tempo
+                SELECT r.nivel_tempo
                 FROM resposta r
-                JOIN nivel n ON r.nivel_id = n.id
-                JOIN item i ON r.item_id = i.id
-                JOIN checklist c ON i.checklist_id = c.id
+                JOIN verificacao v ON r.verificacao_id = v.id
+                JOIN checklist c ON v.checklist_id = c.id
                 WHERE r.id = %s AND c.usuario_id = %s
             ''', (dados['resposta_id'], session['user_id']))
             resposta_info = cursor.fetchone()
 
-            if not resposta_info or not resposta_info['tempo']:
+            if not resposta_info or not resposta_info['nivel_tempo']:
                 return jsonify({'bool': False, 'message': 'Item não encontrado ou não autorizado.'}), 404
 
-            data_limite = datetime.now() + timedelta(days=resposta_info['tempo'])
+            data_limite = datetime.now() + timedelta(days=resposta_info['nivel_tempo'])
 
             msg = Message(subject=dados['assunto'],
                           sender=('QA System', current_app.config['MAIL_USERNAME']),
@@ -61,12 +60,11 @@ def notificacoes():
         cursor.execute('''
             SELECT
                 n.id, n.destinatario_email, n.data_envio, n.data_limite, n.status,
-                c.nome as checklist_nome, i.question, nv.nome as nivel_nome
+                c.nome as checklist_nome, r.pergunta, r.nivel_nome
             FROM notificacao n
             JOIN resposta r ON n.resposta_id = r.id
-            JOIN item i ON r.item_id = i.id
-            JOIN checklist c ON i.checklist_id = c.id
-            JOIN nivel nv ON r.nivel_id = nv.id
+            JOIN verificacao v ON r.verificacao_id = v.id
+            JOIN checklist c ON v.checklist_id = c.id
             WHERE c.usuario_id = %s
             ORDER BY n.data_limite ASC
         ''', (session['user_id'],))
@@ -84,11 +82,11 @@ def resolver_notificacao(notificacao_id):
             cursor.execute('''
                 UPDATE notificacao n
                 SET status = 'Resolvido'
-                FROM resposta r, item i, checklist c
+                FROM resposta r, verificacao v, checklist c
                 WHERE n.id = %s
                   AND n.resposta_id = r.id
-                  AND r.item_id = i.id
-                  AND i.checklist_id = c.id
+                  AND r.verificacao_id = v.id
+                  AND v.checklist_id = c.id
                   AND c.usuario_id = %s
             ''', (notificacao_id, session['user_id']))
 

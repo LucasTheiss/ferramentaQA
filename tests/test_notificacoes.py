@@ -35,3 +35,16 @@ def test_notificar_com_dados_incompletos(logado):
 
 def test_resolver_notificacao_inexistente(logado):
     assert logado.post('/notificacoes/resolver/999').status_code == 404
+
+
+def test_notificacao_continua_valida_apos_editar_checklist(app, logado, checklist):
+    resposta_id = resposta_nao_conforme(app, logado, checklist)
+    logado.post(f"/editar/{checklist['id']}", json={'name': 'Login', 'items': [], 'severityLevels': []})
+
+    resposta = logado.post('/notificar', json={
+        'resposta_id': resposta_id, 'destinatario': 'dev@teste.local',
+        'assunto': 'Correcao', 'corpo': 'Corrigir item',
+    })
+
+    assert resposta.json['bool'] is True
+    assert 'Mostra erro de senha?' in logado.get('/notificacoes').get_data(as_text=True)

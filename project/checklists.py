@@ -133,17 +133,17 @@ def verificar(checklist_id):
     if not respostas or not isinstance(respostas, list):
         return jsonify({'bool': False, 'message': 'Nenhuma resposta recebida.'}), 400
 
-    # Itens e niveis precisam ser deste checklist; evita gravar respostas em checklists de outros usuarios
     with conn.cursor() as cursor:
-        cursor.execute("SELECT id FROM item WHERE checklist_id = %s", (checklist_id,))
-        itens_validos = {row['id'] for row in cursor.fetchall()}
-        cursor.execute("SELECT id FROM nivel WHERE checklist_id = %s", (checklist_id,))
-        niveis_validos = {row['id'] for row in cursor.fetchall()}
+        cursor.execute("SELECT id, question FROM item WHERE checklist_id = %s", (checklist_id,))
+        itens = {row['id']: row for row in cursor.fetchall()}
+        cursor.execute("SELECT id, nome, tempo FROM nivel WHERE checklist_id = %s", (checklist_id,))
+        niveis = {row['id']: row for row in cursor.fetchall()}
 
+    # ids de itens e niveis de outro checklist sao recusados
     for r in respostas:
-        if (not isinstance(r, dict) or r.get('itemId') not in itens_validos
+        if (not isinstance(r, dict) or r.get('itemId') not in itens
                 or r.get('answer') not in RESPOSTAS_VALIDAS
-                or (r['answer'] == 'Não' and r.get('severityId') not in niveis_validos)
+                or (r['answer'] == 'Não' and r.get('severityId') not in niveis)
                 or (r['answer'] != 'Não' and r.get('severityId') is not None)):
             return jsonify({'bool': False, 'message': 'Respostas inválidas.'}), 400
 
@@ -158,10 +158,15 @@ def verificar(checklist_id):
                 (checklist_id, score)
             )
             verificacao_id = cursor.fetchone()['id']
-            cursor.executemany(
-                "INSERT INTO resposta (verificacao_id, item_id, resposta_texto, nivel_id) VALUES (%s, %s, %s, %s)",
-                [(verificacao_id, r['itemId'], r['answer'], r.get('severityId')) for r in respostas]
-            )
+            linhas = []
+            for r in respostas:
+                nivel = niveis.get(r.get('severityId'), {})
+                linhas.append((verificacao_id, r['itemId'], r['answer'], r.get('severityId'),
+                               itens[r['itemId']]['question'], nivel.get('nome'), nivel.get('tempo')))
+            cursor.executemany('''
+                INSERT INTO resposta (verificacao_id, item_id, resposta_texto, nivel_id, pergunta, nivel_nome, nivel_tempo)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
+            ''', linhas)
 
         conn.commit()
         return jsonify({'bool': True, 'message': 'Checklist finalizado com sucesso!'})
@@ -200,11 +205,10 @@ def relatorio(verificacao_id):
             return redirect(url_for('checklists.historico'))
 
         cursor.execute('''
-            SELECT r.id, r.resposta_texto, i.question, n.nome as nivel_nome, n.tempo as nivel_tempo
-            FROM resposta r
-            JOIN item i ON r.item_id = i.id
-            LEFT JOIN nivel n ON r.nivel_id = n.id
-            WHERE r.verificacao_id = %s
+            SELECT id, resposta_texto, pergunta, nivel_nome, nivel_tempo
+            FROM resposta
+            WHERE verificacao_id = %s
+            ORDER BY id
         ''', (verificacao_id,))
         respostas = cursor.fetchall()
 

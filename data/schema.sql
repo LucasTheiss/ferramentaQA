@@ -43,11 +43,16 @@ CREATE TABLE verificacao (
 CREATE TABLE resposta (
     id SERIAL PRIMARY KEY,
     verificacao_id INTEGER NOT NULL,
-    item_id INTEGER NOT NULL,
+    item_id INTEGER,
     resposta_texto TEXT NOT NULL,
     nivel_id INTEGER,
+    -- copia de como o item e o nivel estavam no momento da verificacao,
+    -- para o historico nao mudar quando o checklist for editado
+    pergunta TEXT NOT NULL,
+    nivel_nome TEXT,
+    nivel_tempo INTEGER,
     FOREIGN KEY (verificacao_id) REFERENCES verificacao (id) ON DELETE CASCADE,
-    FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE CASCADE,
+    FOREIGN KEY (item_id) REFERENCES item (id) ON DELETE SET NULL,
     FOREIGN KEY (nivel_id) REFERENCES nivel (id) ON DELETE SET NULL 
 );
 

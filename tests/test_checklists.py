@@ -86,3 +86,23 @@ def test_usuario_nao_acessa_checklist_de_outro(client, checklist):
     assert client.get(f"/verificar/{checklist['id']}").status_code == 302
     assert client.delete(f"/checklist/delete/{checklist['id']}").status_code == 404
     assert 'Login' not in client.get('/').get_data(as_text=True)
+
+
+def test_editar_checklist_mantem_historico(app, logado, checklist):
+    sim, nao = checklist['itens']
+    logado.post(f"/verificar/{checklist['id']}", json=[
+        {'itemId': sim, 'answer': 'Sim'},
+        {'itemId': nao, 'answer': 'Não', 'severityId': checklist['nivel']},
+    ])
+    logado.post(f"/editar/{checklist['id']}", json={
+        'name': 'Login', 'items': [{'question': 'Pergunta nova'}], 'severityLevels': [{'name': 'Baixa', 'time': 7}],
+    })
+
+    historico = logado.get('/historico').get_data(as_text=True)
+    verificacao_id = historico.split('/relatorio/')[1].split('"')[0]
+    relatorio = logado.get(f'/relatorio/{verificacao_id}').get_data(as_text=True)
+
+    assert 'Mostra erro de senha?' in relatorio
+    assert 'Bloqueia e-mail duplicado?' in relatorio
+    assert 'Alta' in relatorio
+    assert 'Pergunta nova' not in relatorio

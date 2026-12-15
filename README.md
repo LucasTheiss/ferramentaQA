@@ -26,6 +26,12 @@ Com o `DATABASE_URL` configurado, crie as tabelas:
 python data/db_create.py
 ```
 
+Se o banco foi criado antes de existir a pasta `data/migracoes/`, rode os scripts dela em ordem (no `psql` ou no editor SQL do Neon):
+
+```bash
+psql "$DATABASE_URL" -f data/migracoes/001_resposta_guarda_pergunta_e_nivel.sql
+```
+
 ### Executar o servidor
 Inicie a aplicação com:
 
@@ -79,7 +85,7 @@ Tabelas principais:
 - **nivel** – Define níveis de gravidade e prazos.  
 - **item** – Perguntas associadas aos checklists.  
 - **verificacao** – Sessões de preenchimento de checklists.  
-- **resposta** – Respostas individuais de cada item.  
+- **resposta** – Respostas individuais de cada item, com cópia da pergunta e do nível no momento da verificação (o histórico não muda quando o checklist é editado).  
 - **notificacao** – Log de e-mails enviados e status (“Pendente”, “Resolvido”).  
 
 ### `templates/`
