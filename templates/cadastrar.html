@@ -11,7 +11,7 @@
         </div>
         <div class="card-content">
             <form method="POST" action="{{ url_for('auth.cadastrar') }}" class="auth-form">
-                {{ csrf_token() }}
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 
                 {% if error %}
                 <div class="alert alert-danger">
