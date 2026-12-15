@@ -27,13 +27,13 @@
         <label class="menu-icon" for="menu-btn"><span class="navicon"></span></label>
         <ul class="menu">
             {% if session['user_id'] %}
-                <li><a href="{{ url_for('checklists.index') }}">CheckLists</a></li>
-                <li><a href="{{ url_for('checklists.historico') }}">Histórico</a></li>
-                <li><a href="{{ url_for('notificacoes.notificacoes') }}">Notificações</a></li>
+                <li><a href="{{ url_for('checklists.index') }}" class="{{ 'active' if request.endpoint == 'checklists.index' }}">CheckLists</a></li>
+                <li><a href="{{ url_for('checklists.historico') }}" class="{{ 'active' if request.endpoint in ('checklists.historico', 'checklists.relatorio') }}">Histórico</a></li>
+                <li><a href="{{ url_for('notificacoes.notificacoes') }}" class="{{ 'active' if request.endpoint == 'notificacoes.notificacoes' }}">Notificações</a></li>
                 <li><a href="{{ url_for('auth.logout') }}" class="button-logout">Sair</a></li>
             {% else %}
-                <li><a href="{{ url_for('auth.login') }}">Login</a></li>
-                <li><a href="{{ url_for('auth.cadastrar') }}">Cadastrar</a></li>
+                <li><a href="{{ url_for('auth.login') }}" class="{{ 'active' if request.endpoint == 'auth.login' }}">Login</a></li>
+                <li><a href="{{ url_for('auth.cadastrar') }}" class="{{ 'active' if request.endpoint == 'auth.cadastrar' }}">Cadastrar</a></li>
             {% endif %}
         </ul>
     </header>
