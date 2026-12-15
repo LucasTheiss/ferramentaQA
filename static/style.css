@@ -735,3 +735,23 @@ body {
     background-color: #f8d7da;
     border-color: #f5c6cb;
 }
+
+/* grade responsiva das listas de cards */
+.checklist-grid,
+.notification-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1.5rem;
+}
+
+.checklist-grid .card,
+.notification-list .card {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 0;
+}
+
+.checklist-grid .card-content,
+.notification-list .card-content {
+    flex: 1;
+}
