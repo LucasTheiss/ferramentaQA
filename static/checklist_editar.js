@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
             <div class="form-group item-question-group">
                 <label>Pergunta/Critério</label>
-                <textarea class="textarea-field item-input" data-field="question" placeholder="Escreva a pergunta..." rows="2">${item.question}</textarea>
+                <textarea class="textarea-field item-input" data-field="question" placeholder="Escreva a pergunta..." rows="2"></textarea>
             </div>`;
         div.querySelector('textarea').value = item.question;
         return div;
@@ -121,12 +121,13 @@ document.addEventListener('DOMContentLoaded', () => {
         div.dataset.id = level.id;
         div.innerHTML = `
             <div>
-                <span>${level.name}</span>
+                <span class="level-name"></span>
                 <span class="time">(${level.time} ${level.time > 1 ? 'dias' : 'dia'})</span>
             </div>
             <button class="button button-danger-ghost delete-severity-button">
                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>`;
+        div.querySelector('.level-name').textContent = level.name;
         return div;
     }
     
