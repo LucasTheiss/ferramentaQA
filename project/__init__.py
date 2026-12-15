@@ -38,6 +38,9 @@ def create_app(test_config=None):
     mail.init_app(app)
     csrf.init_app(app)
 
+    from . import db
+    db.init_app(app)
+
     from . import auth
     from . import checklists
     from . import notificacoes

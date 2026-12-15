@@ -1,10 +1,9 @@
 from flask import (
-    Blueprint, render_template, request, redirect, session, url_for
+    Blueprint, current_app, render_template, request, redirect, session, url_for
 )
 from werkzeug.security import generate_password_hash, check_password_hash
-from .db import get_db_connection
 import psycopg2
-from psycopg2.extras import RealDictCursor
+from .db import get_db
 
 bp = Blueprint('auth', __name__, url_prefix='/auth')
 
@@ -14,24 +13,24 @@ def cadastrar():
         nome = request.form['name']
         email = request.form['email']
         senha = request.form['password']
-        
+
         hashed_password = generate_password_hash(senha)
 
+        conn = get_db()
         try:
-            conn = get_db_connection()
-            cursor = conn.cursor()
-            cursor.execute(
-                "INSERT INTO usuario (nome, email, senha) VALUES (%s, %s, %s)",
-                (nome, email, hashed_password)
-            )
+            with conn.cursor() as cursor:
+                cursor.execute(
+                    "INSERT INTO usuario (nome, email, senha) VALUES (%s, %s, %s)",
+                    (nome, email, hashed_password)
+                )
             conn.commit()
-            cursor.close()
-            conn.close()
             return redirect(url_for('auth.login'))
-        except psycopg2.IntegrityError: 
+        except psycopg2.IntegrityError:
+            conn.rollback()
             return render_template('cadastrar.html', error="Este e-mail já está em uso.")
-        except Exception as e:
-            print(f"Erro ao cadastrar: {e}")
+        except Exception:
+            conn.rollback()
+            current_app.logger.exception("Erro ao cadastrar")
             return render_template('cadastrar.html', error="Ocorreu um erro ao cadastrar.")
 
     return render_template('cadastrar.html')
@@ -42,22 +41,18 @@ def login():
         email = request.form['email']
         senha = request.form['password']
 
-        conn = get_db_connection()
-        cursor = conn.cursor(cursor_factory=RealDictCursor)
-        cursor.execute("SELECT * FROM usuario WHERE email = %s", (email,))
-        user = cursor.fetchone()
-        cursor.close()
-        conn.close()
+        with get_db().cursor() as cursor:
+            cursor.execute("SELECT * FROM usuario WHERE email = %s", (email,))
+            user = cursor.fetchone()
 
         if user and check_password_hash(user['senha'], senha):
             session['user_id'] = user['id']
             session['user_name'] = user['nome']
             return redirect(url_for('checklists.index'))
-        else:
-          
-            return render_template('login.html', error="E-mail ou senha inválidos.")
-            
-    return render_template('login.html') 
+
+        return render_template('login.html', error="E-mail ou senha inválidos.")
+
+    return render_template('login.html')
 
 @bp.route('/logout')
 def logout():
