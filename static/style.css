@@ -357,7 +357,8 @@ body {
 }
 
 #search-input{
-    width: 450px;
+    width: 100%;
+    max-width: 450px;
 }
 
 .input-field, .textarea-field, .select-field {
@@ -760,4 +761,16 @@ body {
     color: var(--primary);
     font-weight: 600;
     box-shadow: inset 0 -3px 0 var(--primary);
+}
+
+.page-header {
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+@media (max-width: 480px) {
+    .checklist-grid,
+    .notification-list {
+        grid-template-columns: 1fr;
+    }
 }
