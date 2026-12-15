@@ -19,7 +19,6 @@ def dados_checklist_validos(dados):
 
 
 def buscar_checklist(cursor, checklist_id, user_id):
-    """Retorna o checklist apenas se ele pertencer ao usuario logado."""
     cursor.execute("SELECT * FROM checklist WHERE id = %s AND usuario_id = %s", (checklist_id, user_id))
     return cursor.fetchone()
 
@@ -140,7 +139,6 @@ def verificar(checklist_id):
         cursor.execute("SELECT id, nome, tempo FROM nivel WHERE checklist_id = %s", (checklist_id,))
         niveis = {row['id']: row for row in cursor.fetchall()}
 
-    # ids de itens e niveis de outro checklist sao recusados
     for r in respostas:
         if (not isinstance(r, dict) or r.get('itemId') not in itens
                 or r.get('answer') not in RESPOSTAS_VALIDAS

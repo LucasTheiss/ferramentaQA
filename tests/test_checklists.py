@@ -37,7 +37,6 @@ def test_editar_com_dados_incompletos(logado, checklist):
 
 
 def test_score_da_verificacao(app, logado, checklist):
-    # 1 Sim e 1 Nao = 50%; NA nao entra na conta
     sim, nao = checklist['itens']
     resposta = logado.post(f"/verificar/{checklist['id']}", json=[
         {'itemId': sim, 'answer': 'Sim'},

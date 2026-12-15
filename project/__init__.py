@@ -60,15 +60,6 @@ def create_app(test_config=None):
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
-        # content security policy
-        # csp = (
-        #     "default-src 'self';"
-        #     "script-src 'self' https://cdn.jsdelivr.net;"
-        #     "style-src 'self' https://cdn.jsdelivr.net https://fonts.googleapis.com 'unsafe-inline';"
-        #     "font-src 'self' https://fonts.gstatic.com;"
-        #     "img-src 'self' data:;"
-        # )
-        # response.headers['Content-Security-Policy'] = csp
         return response
 
     return app

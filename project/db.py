@@ -4,7 +4,6 @@ from psycopg2.extras import RealDictCursor
 
 
 def get_db():
-    """Conexao unica por requisicao; fechada automaticamente no fim dela."""
     if 'db' not in g:
         g.db = psycopg2.connect(current_app.config['DATABASE_URL'], cursor_factory=RealDictCursor)
     return g.db

@@ -1,5 +1,4 @@
--- Para bancos criados antes desta versao do schema.sql.
--- Respostas de verificacoes cujos itens ja foram apagados por uma edicao nao existem mais e nao podem ser recuperadas.
+-- para bancos criados antes da copia da pergunta e do nivel em resposta
 BEGIN;
 
 ALTER TABLE resposta

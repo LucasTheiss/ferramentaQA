@@ -40,7 +40,6 @@ def notificar():
                 VALUES (%s, %s, %s, 'Pendente')
             ''', (dados['resposta_id'], dados['destinatario'], data_limite))
 
-            # envia so depois do insert dar certo; se o envio falhar, o rollback desfaz o registro
             mail.send(Message(subject=dados['assunto'],
                               sender=('QA System', current_app.config['MAIL_USERNAME']),
                               recipients=[dados['destinatario']],
@@ -78,7 +77,6 @@ def resolver_notificacao(notificacao_id):
     conn = get_db()
     try:
         with conn.cursor() as cursor:
-            # Só atualiza se a notificação pertencer a um checklist do usuário
             cursor.execute('''
                 UPDATE notificacao n
                 SET status = 'Resolvido'

@@ -5,27 +5,22 @@ document.addEventListener('DOMContentLoaded', () => {
     const finishButton = document.getElementById('finish-verification-button');
     const checklistId = document.getElementById('checklist-id').value;
 
-    // Adiciona um listener no container das perguntas para performance
     questionsContainer.addEventListener('change', (e) => {
-        // Verifica se o evento veio de um select de resposta
         if (e.target.classList.contains('answer-select')) {
             const questionCard = e.target.closest('.question-card');
             const severitySelect = questionCard.querySelector('.severity-select');
 
-            // Mostra ou esconde o select de gravidade
             if (e.target.value === 'Não') {
                 severitySelect.style.display = 'block';
             } else {
                 severitySelect.style.display = 'none';
-                severitySelect.value = ''; // Reseta o valor
+                severitySelect.value = '';
             }
             
-            // Recalcula a porcentagem a cada mudança
             updateApprovalPercentage();
         }
     });
 
-    // Listener para o botão de finalizar
     finishButton.addEventListener('click', submitVerification);
 
     function updateApprovalPercentage() {

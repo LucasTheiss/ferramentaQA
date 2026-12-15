@@ -4,7 +4,6 @@
 
 {% block content %}
 <div class="container">
-    <!-- CABEÇALHO DA PÁGINA DE EDIÇÃO -->
     <header class="page-header">
         <div class="header-left">
             <a href="{{ url_for('checklists.index') }}" id="back-button" class="button button-ghost">
@@ -24,18 +23,13 @@
         </div>
     </header>
 
-    <!-- O ID do checklist é armazenado aqui para que o JavaScript possa encontrá-lo -->
-
-    <!-- GRID PRINCIPAL (mesma estrutura da página de criar) -->
     <main class="main-grid">
-        <!-- COLUNA DA ESQUERDA: Informações Básicas -->
         <div class="grid-col-1">
             <div class="card">
                 <div class="card-header">
                     <h2>Informações Básicas</h2>
                 </div>
                 <div class="card-content">
-                    <!-- Campos preenchidos com os dados do checklist -->
                     <div class="form-group">
                         <label for="checklist-name">Nome do Checklist</label>
                         <input type="text" id="checklist-name" class="input-field" value="{{ checklist.nome }}">

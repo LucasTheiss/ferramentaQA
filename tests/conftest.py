@@ -8,7 +8,7 @@ from project import create_app
 
 SCHEMA = Path(__file__).resolve().parent.parent / 'data' / 'schema.sql'
 
-# Banco separado de proposito: o schema e apagado e recriado a cada teste.
+# o schema deste banco e apagado a cada teste
 TEST_DATABASE_URL = os.getenv('TEST_DATABASE_URL')
 
 
@@ -61,7 +61,6 @@ def logado(client):
 
 @pytest.fixture
 def checklist(app, logado):
-    """Cria um checklist para o usuario logado e devolve os ids dele."""
     criar_checklist(logado)
     conn = psycopg2.connect(app.config['DATABASE_URL'])
     with conn.cursor() as cursor:

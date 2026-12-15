@@ -46,8 +46,7 @@ CREATE TABLE resposta (
     item_id INTEGER,
     resposta_texto TEXT NOT NULL,
     nivel_id INTEGER,
-    -- copia de como o item e o nivel estavam no momento da verificacao,
-    -- para o historico nao mudar quando o checklist for editado
+    -- copia do item e do nivel na hora da verificacao
     pergunta TEXT NOT NULL,
     nivel_nome TEXT,
     nivel_tempo INTEGER,
