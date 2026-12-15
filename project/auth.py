@@ -27,7 +27,7 @@ def cadastrar():
             conn.commit()
             cursor.close()
             conn.close()
-            return redirect(url_for('login'))
+            return redirect(url_for('auth.login'))
         except psycopg2.IntegrityError: 
             return render_template('cadastrar.html', error="Este e-mail já está em uso.")
         except Exception as e:
@@ -52,7 +52,7 @@ def login():
         if user and check_password_hash(user['senha'], senha):
             session['user_id'] = user['id']
             session['user_name'] = user['nome']
-            return redirect(url_for('checklist.index'))
+            return redirect(url_for('checklists.index'))
         else:
           
             return render_template('login.html', error="E-mail ou senha inválidos.")
@@ -62,4 +62,4 @@ def login():
 @bp.route('/logout')
 def logout():
     session.clear()
-    return redirect(url_for('login'))
+    return redirect(url_for('auth.login'))

@@ -77,7 +77,7 @@ def editar(checklist_id):
     if not checklist_data:
         cursor.close()
         conn.close()
-        return redirect(url_for('index'))
+        return redirect(url_for('checklists.index'))
     
     if request.method == 'POST':
         dados = request.get_json()
@@ -130,7 +130,7 @@ def verificar(checklist_id):
     if not checklist_data:
         cursor.close()
         conn.close()
-        return redirect(url_for('index'))
+        return redirect(url_for('checklists.index'))
 
     if request.method == 'POST':
         respostas = request.get_json()
@@ -211,7 +211,7 @@ def relatorio(verificacao_id):
     if not verificacao_info:
         cursor.close()
         conn.close()
-        return redirect(url_for('historico'))
+        return redirect(url_for('checklists.historico'))
 
     cursor.execute('''
         SELECT r.id, r.resposta_texto, i.question, n.nome as nivel_nome, n.tempo as nivel_tempo
