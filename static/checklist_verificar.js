@@ -83,8 +83,6 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        console.log('Enviando respostas:', responses);
-
         const data = await apiFetch(
             `/verificar/${checklistId}`, 
             {

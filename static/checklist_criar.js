@@ -155,10 +155,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const checklistData = { name, description, category, items, severityLevels };
         
-        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-
-        console.log("Enviando dados do Checklist:", checklistData);
-
         const data = await apiFetch('/criar', {
             method: 'POST',
             body: JSON.stringify(checklistData)
