@@ -1,6 +1,10 @@
 .env*
+!.env.example
 database.db
 data/database.db
 popular.sql
 db_popular.py
-db_create.py
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
