@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
             cancelButtonText: 'Cancelar'
         }).then(async (result) => {
             if (result.isConfirmed) {
-                const data = await apiFetch(`/delete/${checklistId}`, { method: 'DELETE' })
+                const data = await apiFetch(`/checklist/delete/${checklistId}`, { method: 'DELETE' })
                 if (data.bool){
                     Swal.fire(
                         'Excluído!',
