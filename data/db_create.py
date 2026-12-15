@@ -1,15 +1,17 @@
+import os
+from pathlib import Path
+
 import psycopg2
 from dotenv import load_dotenv
-import os
 
 load_dotenv()
 
-connection = psycopg2.connect(os.getenv("DATABASE_URL"))
+SCHEMA = Path(__file__).with_name('schema.sql')
 
+connection = psycopg2.connect(os.getenv("DATABASE_URL"))
 cursor = connection.cursor()
 
-with open('schema.sql', 'r') as f:
-    cursor.execute(f.read())
+cursor.execute(SCHEMA.read_text(encoding='utf-8'))
 
 connection.commit()
 cursor.close()
