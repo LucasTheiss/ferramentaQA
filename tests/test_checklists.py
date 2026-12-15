@@ -1,0 +1,88 @@
+import psycopg2
+
+from conftest import cadastrar_e_logar, criar_checklist
+
+
+def score_salvo(app):
+    conn = psycopg2.connect(app.config['DATABASE_URL'])
+    with conn.cursor() as cursor:
+        cursor.execute('SELECT score_aprovacao FROM verificacao')
+        scores = [row[0] for row in cursor.fetchall()]
+    conn.close()
+    return scores
+
+
+def test_criar_checklist(logado):
+    resposta = criar_checklist(logado)
+    assert resposta.json['bool'] is True
+    assert 'Login' in logado.get('/').get_data(as_text=True)
+
+
+def test_criar_com_dados_incompletos(logado):
+    resposta = logado.post('/criar', json={'name': 'Sem itens'})
+    assert resposta.status_code == 400
+
+
+def test_editar_checklist(logado, checklist):
+    resposta = logado.post(f"/editar/{checklist['id']}", json={
+        'name': 'Login revisado', 'items': [{'question': 'Nova pergunta'}], 'severityLevels': [],
+    })
+    assert resposta.json['bool'] is True
+    assert 'Login revisado' in logado.get('/').get_data(as_text=True)
+
+
+def test_editar_com_dados_incompletos(logado, checklist):
+    resposta = logado.post(f"/editar/{checklist['id']}", json={'items': []})
+    assert resposta.status_code == 400
+
+
+def test_score_da_verificacao(app, logado, checklist):
+    # 1 Sim e 1 Nao = 50%; NA nao entra na conta
+    sim, nao = checklist['itens']
+    resposta = logado.post(f"/verificar/{checklist['id']}", json=[
+        {'itemId': sim, 'answer': 'Sim'},
+        {'itemId': nao, 'answer': 'Não', 'severityId': checklist['nivel']},
+    ])
+    assert resposta.json['bool'] is True
+    assert score_salvo(app) == [50.0]
+
+
+def test_verificacao_so_com_na_vale_100(app, logado, checklist):
+    logado.post(f"/verificar/{checklist['id']}", json=[
+        {'itemId': item, 'answer': 'NA'} for item in checklist['itens']
+    ])
+    assert score_salvo(app) == [100.0]
+
+
+def test_verificacao_rejeita_item_de_outro_checklist(app, logado, checklist):
+    criar_checklist(logado, nome='Outro')
+    conn = psycopg2.connect(app.config['DATABASE_URL'])
+    with conn.cursor() as cursor:
+        cursor.execute('SELECT MAX(id) FROM item')
+        item_de_outro = cursor.fetchone()[0]
+    conn.close()
+
+    resposta = logado.post(f"/verificar/{checklist['id']}", json=[{'itemId': item_de_outro, 'answer': 'Sim'}])
+    assert resposta.status_code == 400
+    assert score_salvo(app) == []
+
+
+def test_nao_exige_nivel_de_gravidade(logado, checklist):
+    resposta = logado.post(f"/verificar/{checklist['id']}", json=[{'itemId': checklist['itens'][0], 'answer': 'Não'}])
+    assert resposta.status_code == 400
+
+
+def test_excluir_checklist(logado, checklist):
+    resposta = logado.delete(f"/checklist/delete/{checklist['id']}")
+    assert resposta.json['bool'] is True
+    assert logado.delete(f"/checklist/delete/{checklist['id']}").status_code == 404
+
+
+def test_usuario_nao_acessa_checklist_de_outro(client, checklist):
+    client.get('/auth/logout')
+    cadastrar_e_logar(client, email='bruno@teste.local')
+
+    assert client.get(f"/editar/{checklist['id']}").status_code == 302
+    assert client.get(f"/verificar/{checklist['id']}").status_code == 302
+    assert client.delete(f"/checklist/delete/{checklist['id']}").status_code == 404
+    assert 'Login' not in client.get('/').get_data(as_text=True)

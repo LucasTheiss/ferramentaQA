@@ -1,0 +1,37 @@
+import psycopg2
+
+from project import mail
+
+
+def resposta_nao_conforme(app, logado, checklist):
+    logado.post(f"/verificar/{checklist['id']}", json=[
+        {'itemId': checklist['itens'][0], 'answer': 'Não', 'severityId': checklist['nivel']},
+    ])
+    conn = psycopg2.connect(app.config['DATABASE_URL'])
+    with conn.cursor() as cursor:
+        cursor.execute('SELECT id FROM resposta')
+        resposta_id = cursor.fetchone()[0]
+    conn.close()
+    return resposta_id
+
+
+def test_notificar_envia_email_e_registra(app, logado, checklist):
+    resposta_id = resposta_nao_conforme(app, logado, checklist)
+
+    with mail.record_messages() as enviados:
+        resposta = logado.post('/notificar', json={
+            'resposta_id': resposta_id, 'destinatario': 'dev@teste.local',
+            'assunto': 'Correcao', 'corpo': 'Corrigir item',
+        })
+
+    assert resposta.json['bool'] is True
+    assert [m.recipients for m in enviados] == [['dev@teste.local']]
+    assert 'dev@teste.local' in logado.get('/notificacoes').get_data(as_text=True)
+
+
+def test_notificar_com_dados_incompletos(logado):
+    assert logado.post('/notificar', json={}).status_code == 400
+
+
+def test_resolver_notificacao_inexistente(logado):
+    assert logado.post('/notificacoes/resolver/999').status_code == 404
