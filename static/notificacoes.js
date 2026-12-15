@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', () => {
                         card.classList.add('status-resolved');
                         const actionsFooter = card.querySelector('.notification-actions');
                         if (actionsFooter) {
-                            actionsFooter.innerHTML = '<div class="card-footer status-resolved-footer">Resolvido</div>';
                             const newFooter = document.createElement('div');
                             newFooter.className = 'card-footer status-resolved-footer';
                             newFooter.textContent = 'Resolvido';
