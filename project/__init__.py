@@ -10,7 +10,7 @@ load_dotenv()
 mail = Mail()
 csrf = CSRFProtect()
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(
                 __name__,
                 instance_relative_config=True,
@@ -20,6 +20,7 @@ def create_app():
 
     app.config.from_mapping(
         SECRET_KEY=os.getenv("SECRET_KEY"),
+        DATABASE_URL=os.getenv("DATABASE_URL"),
         MAIL_SERVER=os.getenv("MAIL_SERVER"),
         MAIL_PORT=int(os.getenv("MAIL_PORT", 587)),
         MAIL_USE_TLS=os.getenv("MAIL_USE_TLS", "true").lower() == "true",
@@ -27,6 +28,12 @@ def create_app():
         MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
         MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
     )
+    if test_config:
+        app.config.update(test_config)
+
+    for key in ('SECRET_KEY', 'DATABASE_URL'):
+        if not app.config.get(key):
+            raise RuntimeError(f'Variavel de ambiente {key} nao definida (veja o .env.example).')
 
     mail.init_app(app)
     csrf.init_app(app)
