@@ -46,6 +46,7 @@ def login():
             user = cursor.fetchone()
 
         if user and check_password_hash(user['senha'], senha):
+            session.clear()
             session['user_id'] = user['id']
             session['user_name'] = user['nome']
             return redirect(url_for('checklists.index'))
