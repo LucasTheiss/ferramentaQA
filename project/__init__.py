@@ -49,7 +49,6 @@ def create_app(test_config=None):
     app.register_blueprint(checklists.bp)
     app.register_blueprint(notificacoes.bp)
 
-    app.add_url_rule('/', endpoint='index')
     
     @app.template_filter('to_datetime')
     def to_datetime(value, fmt="%Y-%m-%d %H:%M:%S"):
