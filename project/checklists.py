@@ -24,6 +24,13 @@ def buscar_checklist(cursor, checklist_id, user_id):
     return cursor.fetchone()
 
 
+def buscar_itens_e_niveis(cursor, checklist_id):
+    cursor.execute("SELECT * FROM item WHERE checklist_id = %s ORDER BY id", (checklist_id,))
+    itens = cursor.fetchall()
+    cursor.execute("SELECT * FROM nivel WHERE checklist_id = %s ORDER BY id", (checklist_id,))
+    return itens, cursor.fetchall()
+
+
 def salvar_itens_e_niveis(cursor, checklist_id, dados):
     itens = [(item['question'], checklist_id) for item in dados['items']]
     if itens:
@@ -86,11 +93,8 @@ def editar(checklist_id):
             return redirect(url_for('checklists.index'))
 
         if request.method == 'GET':
-            cursor.execute("SELECT * FROM item WHERE checklist_id = %s", (checklist_id,))
-            itens_data = cursor.fetchall()
-            cursor.execute("SELECT * FROM nivel WHERE checklist_id = %s", (checklist_id,))
-            niveis_data = cursor.fetchall()
-            return render_template('editar.html', checklist=checklist_data, itens=itens_data, niveis=niveis_data)
+            itens, niveis = buscar_itens_e_niveis(cursor, checklist_id)
+            return render_template('editar.html', checklist=checklist_data, itens=itens, niveis=niveis)
 
     dados = request.get_json(silent=True)
     if not dados_checklist_validos(dados):
@@ -123,11 +127,8 @@ def verificar(checklist_id):
             return redirect(url_for('checklists.index'))
 
         if request.method == 'GET':
-            cursor.execute("SELECT * FROM item WHERE checklist_id = %s", (checklist_id,))
-            items_data = cursor.fetchall()
-            cursor.execute("SELECT * FROM nivel WHERE checklist_id = %s", (checklist_id,))
-            niveis_data = cursor.fetchall()
-            return render_template('verificar.html', checklist=checklist_data, items=items_data, niveis=niveis_data)
+            itens, niveis = buscar_itens_e_niveis(cursor, checklist_id)
+            return render_template('verificar.html', checklist=checklist_data, items=itens, niveis=niveis)
 
     respostas = request.get_json(silent=True)
     if not respostas or not isinstance(respostas, list):
