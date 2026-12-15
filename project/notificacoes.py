@@ -35,16 +35,16 @@ def notificar():
 
             data_limite = datetime.now() + timedelta(days=resposta_info['nivel_tempo'])
 
-            msg = Message(subject=dados['assunto'],
-                          sender=('QA System', current_app.config['MAIL_USERNAME']),
-                          recipients=[dados['destinatario']],
-                          body=dados['corpo'])
-            mail.send(msg)
-
             cursor.execute('''
                 INSERT INTO notificacao (resposta_id, destinatario_email, data_limite, status)
                 VALUES (%s, %s, %s, 'Pendente')
             ''', (dados['resposta_id'], dados['destinatario'], data_limite))
+
+            # envia so depois do insert dar certo; se o envio falhar, o rollback desfaz o registro
+            mail.send(Message(subject=dados['assunto'],
+                              sender=('QA System', current_app.config['MAIL_USERNAME']),
+                              recipients=[dados['destinatario']],
+                              body=dados['corpo']))
 
         conn.commit()
         return jsonify({'bool': True, 'message': 'Notificação enviada e registrada com sucesso!'})
