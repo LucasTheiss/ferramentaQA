@@ -6,6 +6,17 @@ from .decorators import login_required
 
 bp = Blueprint('checklists', __name__)
 
+RESPOSTAS_VALIDAS = {'Sim', 'Não', 'NA'}
+
+
+def dados_checklist_validos(dados):
+    return (
+        isinstance(dados, dict)
+        and str(dados.get('name') or '').strip()
+        and isinstance(dados.get('items'), list)
+        and isinstance(dados.get('severityLevels'), list)
+    )
+
 
 def buscar_checklist(cursor, checklist_id, user_id):
     """Retorna o checklist apenas se ele pertencer ao usuario logado."""
@@ -44,9 +55,8 @@ def criar():
     if request.method == 'GET':
         return render_template('criar.html')
 
-    dados = request.get_json()
-
-    if not all(k in dados for k in ['name', 'items', 'severityLevels']):
+    dados = request.get_json(silent=True)
+    if not dados_checklist_validos(dados):
         return jsonify({'bool': False, 'message': 'Dados incompletos recebidos.'}), 400
 
     conn = get_db()
@@ -82,7 +92,10 @@ def editar(checklist_id):
             niveis_data = cursor.fetchall()
             return render_template('editar.html', checklist=checklist_data, itens=itens_data, niveis=niveis_data)
 
-    dados = request.get_json()
+    dados = request.get_json(silent=True)
+    if not dados_checklist_validos(dados):
+        return jsonify({'bool': False, 'message': 'Dados incompletos recebidos.'}), 400
+
     try:
         with conn.cursor() as cursor:
             cursor.execute("DELETE FROM item WHERE checklist_id = %s", (checklist_id,))
@@ -116,9 +129,23 @@ def verificar(checklist_id):
             niveis_data = cursor.fetchall()
             return render_template('verificar.html', checklist=checklist_data, items=items_data, niveis=niveis_data)
 
-    respostas = request.get_json()
-    if not respostas:
+    respostas = request.get_json(silent=True)
+    if not respostas or not isinstance(respostas, list):
         return jsonify({'bool': False, 'message': 'Nenhuma resposta recebida.'}), 400
+
+    # Itens e niveis precisam ser deste checklist; evita gravar respostas em checklists de outros usuarios
+    with conn.cursor() as cursor:
+        cursor.execute("SELECT id FROM item WHERE checklist_id = %s", (checklist_id,))
+        itens_validos = {row['id'] for row in cursor.fetchall()}
+        cursor.execute("SELECT id FROM nivel WHERE checklist_id = %s", (checklist_id,))
+        niveis_validos = {row['id'] for row in cursor.fetchall()}
+
+    for r in respostas:
+        if (not isinstance(r, dict) or r.get('itemId') not in itens_validos
+                or r.get('answer') not in RESPOSTAS_VALIDAS
+                or (r['answer'] == 'Não' and r.get('severityId') not in niveis_validos)
+                or (r['answer'] != 'Não' and r.get('severityId') is not None)):
+            return jsonify({'bool': False, 'message': 'Respostas inválidas.'}), 400
 
     try:
         total_sim = sum(1 for r in respostas if r['answer'] == 'Sim')

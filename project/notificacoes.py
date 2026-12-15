@@ -13,7 +13,7 @@ bp = Blueprint('notificacoes', __name__)
 @bp.route('/notificar', methods=['POST'])
 @login_required
 def notificar():
-    dados = request.get_json()
+    dados = request.get_json(silent=True) or {}
 
     if not all(dados.get(key) for key in ['resposta_id', 'destinatario', 'assunto', 'corpo']):
         return jsonify({'bool': False, 'message': 'Dados incompletos.'}), 400
