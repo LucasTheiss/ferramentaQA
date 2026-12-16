@@ -49,3 +49,14 @@ def test_notificacao_continua_valida_apos_editar_checklist(app, logado, checklis
 
     assert resposta.json['bool'] is True
     assert 'Mostra erro de senha?' in logado.get('/notificacoes').get_data(as_text=True)
+
+
+def test_notificar_rejeita_campos_de_tipo_errado(app, logado, checklist):
+    resposta_id = resposta_nao_conforme(app, logado, checklist)
+    base = {'resposta_id': resposta_id, 'destinatario': 'dev@teste.local', 'assunto': 'Correcao', 'corpo': 'Corrigir'}
+
+    with mail.record_messages() as enviados:
+        for campo, valor in (('resposta_id', 'abc'), ('destinatario', ['dev@teste.local']), ('corpo', '   ')):
+            assert logado.post('/notificar', json={**base, campo: valor}).status_code == 400
+
+    assert enviados == []

@@ -15,7 +15,8 @@ bp = Blueprint('notificacoes', __name__)
 def notificar():
     dados = request.get_json(silent=True) or {}
 
-    if not all(dados.get(key) for key in ['resposta_id', 'destinatario', 'assunto', 'corpo']):
+    if (type(dados.get('resposta_id')) is not int
+            or not all(isinstance(dados.get(key), str) and dados[key].strip() for key in ['destinatario', 'assunto', 'corpo'])):
         return jsonify({'bool': False, 'message': 'Dados incompletos.'}), 400
 
     conn = get_db()

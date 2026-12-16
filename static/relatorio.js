@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const notifyButton = e.target.closest('.notify-button');
         if (notifyButton) {
             e.preventDefault();
-            activeRespostaId = notifyButton.dataset.respostaId;
+            activeRespostaId = Number(notifyButton.dataset.respostaId);
             const reportItem = notifyButton.closest('.report-item');
             
             const checklistName = reportItem.dataset.checklistName;
