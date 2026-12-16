@@ -11,7 +11,7 @@ bp = Blueprint('auth', __name__, url_prefix='/auth')
 def cadastrar():
     if request.method == 'POST':
         nome = request.form['name']
-        email = request.form['email']
+        email = request.form['email'].strip().lower()
         senha = request.form['password']
 
         hashed_password = generate_password_hash(senha)
@@ -38,11 +38,11 @@ def cadastrar():
 @bp.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        email = request.form['email']
+        email = request.form['email'].strip().lower()
         senha = request.form['password']
 
         with get_db().cursor() as cursor:
-            cursor.execute("SELECT * FROM usuario WHERE email = %s", (email,))
+            cursor.execute("SELECT * FROM usuario WHERE lower(email) = %s", (email,))
             user = cursor.fetchone()
 
         if user and check_password_hash(user['senha'], senha):

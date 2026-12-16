@@ -30,6 +30,7 @@ Se o banco foi criado antes de existir a pasta `data/migracoes/`, rode os script
 
 ```bash
 psql "$DATABASE_URL" -f data/migracoes/001_resposta_guarda_pergunta_e_nivel.sql
+psql "$DATABASE_URL" -f data/migracoes/002_email_sem_diferenca_de_maiusculas.sql
 ```
 
 ### Executar o servidor

@@ -6,6 +6,8 @@ CREATE TABLE usuario (
     data_criacao TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE UNIQUE INDEX usuario_email_minusculo ON usuario (lower(email));
+
 
 CREATE TABLE checklist (
     id SERIAL PRIMARY KEY,
