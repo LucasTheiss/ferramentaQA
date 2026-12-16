@@ -3,6 +3,9 @@ import { apiFetch } from './api.js';
 export function iniciarFormularioChecklist({ itens = [], niveis = [], urlSalvar }) {
     let items = itens.map(item => ({ id: String(item.id), question: item.question }));
     let severityLevels = niveis.map(level => ({ id: String(level.id), name: level.nome, time: level.tempo }));
+    let ultimoId = 0;
+    // Date.now() repetia o id quando dois itens eram criados no mesmo milissegundo
+    const novoId = () => `novo-${++ultimoId}`;
 
     const itemsContainer = document.getElementById('items-container');
     const emptyState = document.getElementById('empty-state');
@@ -19,7 +22,7 @@ export function iniciarFormularioChecklist({ itens = [], niveis = [], urlSalvar 
     document.getElementById('save-checklist-button').addEventListener('click', submitChecklist);
 
     function addItem() {
-        const newId = Date.now().toString();
+        const newId = novoId();
         items.push({ id: newId, question: '' });
         renderItems();
         requestAnimationFrame(() => {
@@ -48,7 +51,7 @@ export function iniciarFormularioChecklist({ itens = [], niveis = [], urlSalvar 
         const name = severityNameInput.value.trim();
         const time = parseInt(severityTimeInput.value, 10);
         if (name && time > 0) {
-            severityLevels.push({ id: Date.now().toString(), name, time });
+            severityLevels.push({ id: novoId(), name, time });
             severityNameInput.value = '';
             severityTimeInput.value = '';
             severityNameInput.focus();
