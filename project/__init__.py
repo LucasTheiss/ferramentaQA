@@ -27,6 +27,7 @@ def create_app(test_config=None):
         MAIL_USE_SSL=os.getenv("MAIL_USE_SSL", "false").lower() == "true",
         MAIL_USERNAME=os.getenv("MAIL_USERNAME"),
         MAIL_PASSWORD=os.getenv("MAIL_PASSWORD"),
+        NOTIFICACOES_POR_DIA=int(os.getenv("NOTIFICACOES_POR_DIA", 20)),
     )
     if test_config:
         app.config.update(test_config)

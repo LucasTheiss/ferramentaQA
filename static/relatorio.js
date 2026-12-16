@@ -32,8 +32,7 @@ Prazo para Resolução: ${time} dia(s)
 
 Por favor, verifique e tome as ações necessárias.
 
-Atenciosamente,
-Sistema de QA`;
+Enviado por você pelo Sistema de QA`;
             
             modal.style.display = 'flex';
         }
@@ -52,8 +51,6 @@ Sistema de QA`;
         const data = {
             resposta_id: activeRespostaId,
             destinatario: document.getElementById('recipient-email').value,
-            assunto: document.getElementById('email-subject').value,
-            corpo: document.getElementById('email-body').value,
         };
 
         if (!data.destinatario) {
