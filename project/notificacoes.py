@@ -1,7 +1,7 @@
 from flask import (
     Blueprint, render_template, request, jsonify, session, current_app
 )
-from datetime import datetime, timedelta
+from datetime import datetime
 from flask_mail import Message
 import pytz
 from . import mail
@@ -34,12 +34,10 @@ def notificar():
             if not resposta_info or not resposta_info['nivel_tempo']:
                 return jsonify({'bool': False, 'message': 'Item não encontrado ou não autorizado.'}), 404
 
-            data_limite = datetime.now() + timedelta(days=resposta_info['nivel_tempo'])
-
             cursor.execute('''
                 INSERT INTO notificacao (resposta_id, destinatario_email, data_limite, status)
-                VALUES (%s, %s, %s, 'Pendente')
-            ''', (dados['resposta_id'], dados['destinatario'], data_limite))
+                VALUES (%s, %s, CURRENT_TIMESTAMP + %s * INTERVAL '1 day', 'Pendente')
+            ''', (dados['resposta_id'], dados['destinatario'], resposta_info['nivel_tempo']))
 
             mail.send(Message(subject=dados['assunto'],
                               sender=('QA System', current_app.config['MAIL_USERNAME']),

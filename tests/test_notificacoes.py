@@ -60,3 +60,17 @@ def test_notificar_rejeita_campos_de_tipo_errado(app, logado, checklist):
             assert logado.post('/notificar', json={**base, campo: valor}).status_code == 400
 
     assert enviados == []
+
+
+def test_prazo_da_notificacao_conta_a_partir_do_envio(app, logado, checklist):
+    resposta_id = resposta_nao_conforme(app, logado, checklist)
+    logado.post('/notificar', json={
+        'resposta_id': resposta_id, 'destinatario': 'dev@teste.local', 'assunto': 'Correcao', 'corpo': 'Corrigir',
+    })
+
+    conn = psycopg2.connect(app.config['DATABASE_URL'])
+    with conn.cursor() as cursor:
+        cursor.execute("SET TIME ZONE 'America/Sao_Paulo'")
+        cursor.execute('SELECT data_limite - data_envio FROM notificacao')
+        assert cursor.fetchone()[0].days == 1  # nivel 'Alta' do fixture tem prazo de 1 dia
+    conn.close()
