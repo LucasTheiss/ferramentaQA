@@ -6,10 +6,11 @@ from project import mail
 def resposta_nao_conforme(app, logado, checklist):
     logado.post(f"/verificar/{checklist['id']}", json=[
         {'itemId': checklist['itens'][0], 'answer': 'Não', 'severityId': checklist['nivel']},
+        {'itemId': checklist['itens'][1], 'answer': 'Sim'},
     ])
     conn = psycopg2.connect(app.config['DATABASE_URL'])
     with conn.cursor() as cursor:
-        cursor.execute('SELECT id FROM resposta')
+        cursor.execute("SELECT id FROM resposta WHERE resposta_texto = 'Não'")
         resposta_id = cursor.fetchone()[0]
     conn.close()
     return resposta_id

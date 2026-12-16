@@ -84,6 +84,16 @@ def test_verificacao_rejeita_item_de_outro_checklist(app, logado, checklist):
     assert score_salvo(app) == []
 
 
+def test_verificacao_exige_cada_item_uma_vez(app, logado, checklist):
+    sim, nao = checklist['itens']
+    for respostas in (
+        [{'itemId': sim, 'answer': 'Sim'}],
+        [{'itemId': sim, 'answer': 'Sim'}, {'itemId': sim, 'answer': 'Sim'}, {'itemId': nao, 'answer': 'NA'}],
+    ):
+        assert logado.post(f"/verificar/{checklist['id']}", json=respostas).status_code == 400
+    assert score_salvo(app) == []
+
+
 def test_verificacao_rejeita_ids_de_tipo_errado(app, logado, checklist):
     sim, nao = checklist['itens']
     for respostas in (

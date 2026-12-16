@@ -157,6 +157,10 @@ def verificar(checklist_id):
                 or (r['answer'] != 'Não' and r.get('severityId') is not None)):
             return jsonify({'bool': False, 'message': 'Respostas inválidas.'}), 400
 
+    ids_respondidos = [r['itemId'] for r in respostas]
+    if len(ids_respondidos) != len(set(ids_respondidos)) or set(ids_respondidos) != set(itens):
+        return jsonify({'bool': False, 'message': 'Responda cada item do checklist uma vez.'}), 400
+
     try:
         total_sim = sum(1 for r in respostas if r['answer'] == 'Sim')
         total_nao = sum(1 for r in respostas if r['answer'] == 'Não')
