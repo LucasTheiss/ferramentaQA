@@ -150,7 +150,8 @@ def verificar(checklist_id):
         niveis = {row['id']: row for row in cursor.fetchall()}
 
     for r in respostas:
-        if (not isinstance(r, dict) or r.get('itemId') not in itens
+        if (not isinstance(r, dict) or type(r.get('itemId')) is not int or r['itemId'] not in itens
+                or type(r.get('severityId')) not in (int, type(None))
                 or r.get('answer') not in RESPOSTAS_VALIDAS
                 or (r['answer'] == 'Não' and r.get('severityId') not in niveis)
                 or (r['answer'] != 'Não' and r.get('severityId') is not None)):
