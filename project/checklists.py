@@ -9,12 +9,22 @@ bp = Blueprint('checklists', __name__)
 RESPOSTAS_VALIDAS = {'Sim', 'Não', 'NA'}
 
 
+def texto_preenchido(valor):
+    return isinstance(valor, str) and valor.strip() != ''
+
+
 def dados_checklist_validos(dados):
     return (
         isinstance(dados, dict)
-        and str(dados.get('name') or '').strip()
+        and texto_preenchido(dados.get('name'))
         and isinstance(dados.get('items'), list)
         and isinstance(dados.get('severityLevels'), list)
+        and all(isinstance(item, dict) and texto_preenchido(item.get('question')) for item in dados['items'])
+        and all(
+            isinstance(nivel, dict) and texto_preenchido(nivel.get('name'))
+            and type(nivel.get('time')) is int and nivel['time'] > 0
+            for nivel in dados['severityLevels']
+        )
     )
 
 

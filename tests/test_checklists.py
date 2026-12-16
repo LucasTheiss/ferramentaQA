@@ -23,6 +23,24 @@ def test_criar_com_dados_incompletos(logado):
     assert resposta.status_code == 400
 
 
+def test_criar_rejeita_itens_e_niveis_invalidos(app, logado):
+    invalidos = [
+        {'items': ['texto solto'], 'severityLevels': []},
+        {'items': [{}], 'severityLevels': []},
+        {'items': [{'question': '  '}], 'severityLevels': []},
+        {'items': [], 'severityLevels': [{'name': 'Alta', 'time': 'abc'}]},
+        {'items': [], 'severityLevels': [{'name': 'Alta', 'time': 0}]},
+        {'items': [], 'severityLevels': [{'name': '', 'time': 1}]},
+    ]
+    for dados in invalidos:
+        assert logado.post('/criar', json={'name': 'X', **dados}).status_code == 400
+    conn = psycopg2.connect(app.config['DATABASE_URL'])
+    with conn.cursor() as cursor:
+        cursor.execute('SELECT COUNT(*) FROM checklist')
+        assert cursor.fetchone()[0] == 0
+    conn.close()
+
+
 def test_editar_checklist(logado, checklist):
     resposta = logado.post(f"/editar/{checklist['id']}", json={
         'name': 'Login revisado', 'items': [{'question': 'Nova pergunta'}], 'severityLevels': [],
